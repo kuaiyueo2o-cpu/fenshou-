@@ -1,0 +1,19 @@
+{
+  "name": "breakup-master",
+  "version": "1.0.0",
+  "description": "分手大师 - 基于心理学循证方法的分手议题陪伴Agent",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "openai": "^4.20.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

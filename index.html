@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分手大师 — 你不是一个人走过这段路</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFFAF6;
+  --bg-card: #FFFFFF;
+  --primary: #D4856A;
+  --primary-light: #F2DDD2;
+  --primary-dark: #B86B4F;
+  --secondary: #8B7EB8;
+  --secondary-light: #E8E3F3;
+  --accent: #E8A87C;
+  --text: #3D3148;
+  --text-light: #8C7E99;
+  --text-muted: #B8ADC0;
+  --success: #7EBD8F;
+  --warning: #E8C57A;
+  --danger: #D4856A;
+  --border: #F0E6EC;
+  --shadow: rgba(61, 49, 72, 0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Playfair Display', serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+
+/* ===== Animations ===== */
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes breatheIn { 0% { transform: scale(0.4); opacity: 0.3; } 50% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.4); opacity: 0.3; } }
+@keyframes breatheHold { 0%,100% { transform: scale(1); opacity: 1; } }
+@keyframes breatheOut { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.4); opacity: 0.3; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes dotPulse { 0%,60%,100% { opacity: 0.3; transform: scale(0.8); } 30% { opacity: 1; transform: scale(1); } }
+@keyframes slideInLeft { from { opacity:0; transform:translateX(-20px); } to { opacity:1; transform:translateX(0); } }
+@keyframes slideInRight { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+
+.fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+.fade-in { animation: fadeIn 0.4s ease forwards; }
+
+/* ===== Page Container ===== */
+.page { display: none; min-height: 100vh; }
+.page.active { display: flex; flex-direction: column; }
+
+/* ===== Navigation ===== */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,250,246,0.92); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 18px; color: var(--primary);
+  cursor: pointer; user-select: none;
+}
+.nav-logo .logo-icon {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 16px;
+}
+.nav-links { display: flex; gap: 6px; }
+.nav-link {
+  padding: 8px 16px; border-radius: 24px; font-size: 14px;
+  color: var(--text-light); cursor: pointer; transition: all 0.2s;
+  border: none; background: none; font-family: var(--font);
+}
+.nav-link:hover { color: var(--primary); background: var(--primary-light); }
+.nav-link.active { color: white; background: var(--primary); }
+
+/* ===== Welcome Page ===== */
+.welcome-page {
+  align-items: center; justify-content: center; text-align: center;
+  padding: 80px 24px 40px;
+  background: linear-gradient(180deg, #FFF5EE 0%, var(--bg) 100%);
+  position: relative; overflow: hidden;
+}
+.welcome-bg-circle {
+  position: absolute; border-radius: 50%; opacity: 0.15;
+  animation: float 6s ease-in-out infinite;
+}
+.welcome-bg-circle:nth-child(1) { width: 300px; height: 300px; background: var(--primary); top: -80px; right: -60px; animation-delay: 0s; }
+.welcome-bg-circle:nth-child(2) { width: 200px; height: 200px; background: var(--secondary); bottom: 10%; left: -40px; animation-delay: 2s; }
+.welcome-bg-circle:nth-child(3) { width: 150px; height: 150px; background: var(--accent); top: 30%; right: 5%; animation-delay: 4s; }
+
+.welcome-content { position: relative; z-index: 1; max-width: 600px; }
+.welcome-emoji { font-size: 56px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+.welcome-title {
+  font-family: var(--font); font-size: 36px; font-weight: 700;
+  line-height: 1.3; margin-bottom: 12px; color: var(--text);
+}
+.welcome-title span { color: var(--primary); }
+.welcome-subtitle {
+  font-size: 17px; color: var(--text-light); line-height: 1.7;
+  margin-bottom: 40px; max-width: 460px; margin-left: auto; margin-right: auto;
+}
+.welcome-actions { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 32px; border-radius: 50px; font-size: 16px; font-weight: 500;
+  border: none; cursor: pointer; transition: all 0.25s; font-family: var(--font);
+  text-decoration: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white; box-shadow: 0 4px 16px rgba(212,133,106,0.35);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(212,133,106,0.45); }
+.btn-secondary {
+  background: white; color: var(--primary); border: 1.5px solid var(--primary-light);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.btn-secondary:hover { background: var(--primary-light); transform: translateY(-1px); }
+.btn-small { padding: 10px 20px; font-size: 14px; }
+.btn-ghost { background: none; color: var(--text-light); border: none; box-shadow: none; }
+.btn-ghost:hover { color: var(--primary); background: var(--primary-light); }
+
+.welcome-features {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  margin-top: 48px; width: 100%; max-width: 560px;
+}
+.feature-card {
+  background: white; border-radius: var(--radius); padding: 24px 16px;
+  box-shadow: 0 2px 12px var(--shadow); text-align: center;
+  transition: transform 0.2s;
+}
+.feature-card:hover { transform: translateY(-3px); }
+.feature-icon { font-size: 28px; margin-bottom: 8px; }
+.feature-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.feature-desc { font-size: 12px; color: var(--text-light); }
+
+/* ===== Assessment Page ===== */
+.assessment-page {
+  align-items: center; padding: 80px 24px 40px;
+}
+.assessment-container {
+  max-width: 560px; width: 100%;
+}
+.assessment-progress {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 32px;
+}
+.progress-bar {
+  flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary));
+  border-radius: 3px; transition: width 0.4s ease;
+}
+.progress-text { font-size: 13px; color: var(--text-muted); min-width: 36px; text-align: right; }
+
+.assessment-card {
+  background: white; border-radius: var(--radius); padding: 40px 32px;
+  box-shadow: 0 4px 20px var(--shadow); animation: fadeInUp 0.4s ease;
+}
+.assessment-question {
+  font-size: 20px; font-weight: 600; line-height: 1.5;
+  margin-bottom: 28px; color: var(--text);
+}
+.assessment-options { display: flex; flex-direction: column; gap: 10px; }
+.assessment-option {
+  padding: 16px 20px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); cursor: pointer;
+  transition: all 0.2s; font-size: 15px; line-height: 1.5;
+  background: white; text-align: left;
+}
+.assessment-option:hover { border-color: var(--primary-light); background: #FFFAF6; }
+.assessment-option.selected {
+  border-color: var(--primary); background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.assessment-result {
+  display: none; text-align: center;
+}
+.result-type-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 20px; border-radius: 24px; font-size: 14px; font-weight: 500;
+  margin-bottom: 16px;
+}
+.result-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.result-subtitle { font-size: 15px; color: var(--text-light); margin-bottom: 24px; line-height: 1.6; }
+.result-insights {
+  text-align: left; background: #FFFAF6; border-radius: var(--radius-sm);
+  padding: 20px; margin-bottom: 24px;
+}
+.result-insight-item {
+  display: flex; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.5;
+}
+.result-insight-item:last-child { border-bottom: none; }
+.insight-dot {
+  width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex-shrink: 0;
+}
+
+/* ===== Chat Page ===== */
+.chat-page { padding-top: 60px; height: 100vh; }
+.chat-container {
+  display: flex; flex: 1; overflow: hidden; max-width: 1200px;
+  margin: 0 auto; width: 100%;
+}
+.chat-sidebar {
+  width: 280px; border-right: 1px solid var(--border);
+  padding: 20px 16px; overflow-y: auto; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.sidebar-section-title {
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+}
+.type-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 20px; font-size: 13px;
+  cursor: pointer; transition: all 0.2s; border: 1.5px solid transparent;
+}
+.type-tag:hover { transform: scale(1.03); }
+.type-tag.active { border-color: currentColor; font-weight: 600; }
+.type-tag[data-type="emotion"] { background: #E3F2F6; color: #5B9BAF; }
+.type-tag[data-type="cognition"] { background: #FDE9D9; color: #B87D4A; }
+.type-tag[data-type="behavior"] { background: #E2EFDA; color: #6B9E5A; }
+.type-tag[data-type="self"] { background: #F2DCDB; color: #A66B6B; }
+.type-tag[data-type="relation"] { background: #E4DFEC; color: #7B6FA0; }
+
+.sidebar-tip {
+  background: #FFFAF6; border-radius: var(--radius-sm); padding: 14px;
+  font-size: 13px; line-height: 1.5; color: var(--text-light);
+  border-left: 3px solid var(--primary);
+}
+
+.chat-main {
+  flex: 1; display: flex; flex-direction: column; min-width: 0;
+}
+.chat-header {
+  padding: 16px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.chat-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 18px; flex-shrink: 0;
+}
+.chat-header-info h3 { font-size: 15px; font-weight: 600; }
+.chat-header-info p { font-size: 12px; color: var(--success); }
+
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 24px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.message {
+  display: flex; gap: 10px; max-width: 85%;
+  animation: fadeInUp 0.3s ease;
+}
+.message.ai { align-self: flex-start; }
+.message.user { align-self: flex-end; flex-direction: row-reverse; }
+.message-avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.message.ai .message-avatar {
+  background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;
+}
+.message.user .message-avatar { background: var(--primary-light); color: var(--primary-dark); }
+.message-bubble {
+  padding: 14px 18px; border-radius: 18px; font-size: 14px; line-height: 1.7;
+}
+.message.ai .message-bubble {
+  background: white; border: 1px solid var(--border);
+  border-top-left-radius: 4px; color: var(--text);
+}
+.message.user .message-bubble {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white; border-top-right-radius: 4px;
+}
+
+.typing-indicator {
+  display: flex; gap: 5px; padding: 14px 18px;
+  background: white; border: 1px solid var(--border);
+  border-radius: 18px; border-top-left-radius: 4px; width: fit-content;
+}
+.typing-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted);
+  animation: dotPulse 1.4s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+.chat-input-area {
+  padding: 16px 24px; border-top: 1px solid var(--border);
+  background: white;
+}
+.chat-suggestions {
+  display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+}
+.chat-suggestion {
+  padding: 6px 14px; border-radius: 20px; font-size: 13px;
+  background: var(--primary-light); color: var(--primary-dark);
+  cursor: pointer; transition: all 0.2s; border: none; font-family: var(--font);
+}
+.chat-suggestion:hover { background: var(--primary); color: white; }
+.chat-input-row {
+  display: flex; gap: 10px; align-items: center;
+}
+.chat-input {
+  flex: 1; padding: 12px 18px; border-radius: 50px;
+  border: 1.5px solid var(--border); font-size: 15px;
+  font-family: var(--font); outline: none; transition: border 0.2s;
+  background: var(--bg);
+}
+.chat-input:focus { border-color: var(--primary); }
+.chat-send {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white; border: none; cursor: pointer; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s;
+}
+.chat-send:hover { transform: scale(1.08); }
+
+/* ===== Toolkit Page ===== */
+.toolkit-page {
+  padding: 80px 24px 40px; align-items: center;
+}
+.toolkit-container { max-width: 800px; width: 100%; }
+.toolkit-header { text-align: center; margin-bottom: 40px; }
+.toolkit-header h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.toolkit-header p { color: var(--text-light); font-size: 15px; }
+
+.toolkit-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+}
+.toolkit-card {
+  background: white; border-radius: var(--radius); padding: 28px 24px;
+  box-shadow: 0 2px 12px var(--shadow); cursor: pointer;
+  transition: all 0.25s; border: 1.5px solid transparent;
+  position: relative; overflow: hidden;
+}
+.toolkit-card:hover { transform: translateY(-3px); border-color: var(--primary-light); box-shadow: 0 6px 24px var(--shadow); }
+.toolkit-card-icon { font-size: 36px; margin-bottom: 12px; }
+.toolkit-card-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.toolkit-card-desc { font-size: 13px; color: var(--text-light); line-height: 1.5; }
+.toolkit-card-tag {
+  position: absolute; top: 16px; right: 16px;
+  padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 500;
+}
+.toolkit-card-tag.instant { background: #E2EFDA; color: #6B9E5A; }
+.toolkit-card-tag.daily { background: #E3F2F6; color: #5B9BAF; }
+.toolkit-card-tag.deep { background: #F2DCDB; color: #A66B6B; }
+
+/* ===== Toolkit Modal ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(61,49,72,0.5);
+  backdrop-filter: blur(4px); z-index: 200;
+  display: none; align-items: center; justify-content: center; padding: 24px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: white; border-radius: var(--radius); max-width: 480px; width: 100%;
+  max-height: 85vh; overflow-y: auto; animation: fadeInUp 0.3s ease;
+}
+.modal-header {
+  padding: 24px 28px 16px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 18px; font-weight: 600; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: var(--bg); cursor: pointer; font-size: 18px; color: var(--text-light);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-body { padding: 24px 28px; }
+
+/* Breathing Exercise */
+.breathe-container { text-align: center; padding: 20px 0; }
+.breathe-circle {
+  width: 180px; height: 180px; border-radius: 50%; margin: 0 auto 24px;
+  background: radial-gradient(circle, var(--primary-light), rgba(212,133,106,0.1));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 500; color: var(--primary);
+  transition: transform 0.3s ease;
+  border: 3px solid var(--primary-light);
+}
+.breathe-circle.inhale { animation: breatheIn 4s ease-in-out forwards; }
+.breathe-circle.hold { animation: breatheHold 7s ease-in-out forwards; }
+.breathe-circle.exhale { animation: breatheOut 8s ease-in-out forwards; }
+.breathe-status { font-size: 16px; color: var(--text-light); margin-bottom: 16px; }
+.breathe-counter { font-size: 48px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+
+/* Journal */
+.journal-area {
+  width: 100%; min-height: 200px; padding: 16px;
+  border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+  font-family: var(--font); font-size: 15px; line-height: 1.7;
+  resize: vertical; outline: none; transition: border 0.2s;
+}
+.journal-area:focus { border-color: var(--primary); }
+.journal-prompt {
+  background: #FFFAF6; border-radius: var(--radius-sm); padding: 16px;
+  margin-bottom: 16px; font-size: 14px; line-height: 1.6; color: var(--text-light);
+  border-left: 3px solid var(--primary);
+}
+
+/* Mood Tracker */
+.mood-grid {
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  margin: 16px 0;
+}
+.mood-btn {
+  width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--border);
+  background: white; font-size: 28px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.mood-btn:hover { transform: scale(1.15); border-color: var(--primary-light); }
+.mood-btn.selected { border-color: var(--primary); background: var(--primary-light); transform: scale(1.1); }
+
+/* ===== Tracker Page ===== */
+.tracker-page {
+  padding: 80px 24px 40px; align-items: center;
+}
+.tracker-container { max-width: 700px; width: 100%; }
+.tracker-header { text-align: center; margin-bottom: 36px; }
+.tracker-header h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.tracker-header p { color: var(--text-light); font-size: 15px; }
+
+.tracker-card {
+  background: white; border-radius: var(--radius); padding: 24px;
+  box-shadow: 0 2px 12px var(--shadow); margin-bottom: 16px;
+}
+.tracker-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+.mood-history { display: flex; gap: 6px; flex-wrap: wrap; }
+.mood-day {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; position: relative;
+}
+.mood-day .day-label {
+  position: absolute; bottom: -16px; font-size: 10px; color: var(--text-muted);
+}
+
+.milestone-list { display: flex; flex-direction: column; gap: 12px; }
+.milestone {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border-radius: var(--radius-sm); background: var(--bg);
+}
+.milestone-icon { font-size: 20px; }
+.milestone-text { font-size: 14px; flex: 1; }
+.milestone-status { font-size: 12px; padding: 3px 10px; border-radius: 12px; }
+.milestone-status.done { background: #E2EFDA; color: #6B9E5A; }
+.milestone-status.current { background: #FDE9D9; color: #B87D4A; }
+.milestone-status.locked { background: #F0E6EC; color: var(--text-muted); }
+
+.streak-bar {
+  display: flex; gap: 4px; margin: 8px 0;
+}
+.streak-day {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--border); transition: background 0.2s;
+}
+.streak-day.active { background: var(--primary); }
+.streak-day.today { border: 2px solid var(--primary); }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .chat-sidebar { display: none; }
+  .welcome-features { grid-template-columns: 1fr; max-width: 300px; }
+  .toolkit-grid { grid-template-columns: 1fr; }
+  .welcome-title { font-size: 28px; }
+  .nav-links { gap: 2px; }
+  .nav-link { padding: 6px 10px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-logo" onclick="showPage('welcome')">
+    <div class="logo-icon">🕊</div>
+    分手大师
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" data-page="welcome">首页</button>
+    <button class="nav-link" data-page="assessment">自测</button>
+    <button class="nav-link" data-page="chat">倾诉</button>
+    <button class="nav-link" data-page="toolkit">工具箱</button>
+    <button class="nav-link" data-page="tracker">恢复</button>
+  </div>
+</nav>
+
+<!-- ===== Welcome Page ===== -->
+<div id="page-welcome" class="page welcome-page active">
+  <div class="welcome-bg-circle"></div>
+  <div class="welcome-bg-circle"></div>
+  <div class="welcome-bg-circle"></div>
+  <div class="welcome-content fade-in-up">
+    <div class="welcome-emoji">🕊</div>
+    <h1 class="welcome-title">你不是一个人<br>走过<span>这段路</span></h1>
+    <p class="welcome-subtitle">基于心理学循证方法，陪你识别情绪模式、拆解认知困局、重建自我。每一步都有专业支撑，每一句都先共情。</p>
+    <div class="welcome-actions">
+      <button class="btn btn-primary" onclick="showPage('chat')">开始倾诉 →</button>
+      <button class="btn btn-secondary" onclick="showPage('assessment')">先做个自测，了解我的状态</button>
+    </div>
+    <div class="welcome-features">
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">识别模式</div>
+        <div class="feature-desc">5大类型 20个议题<br>精准定位你的困境</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">专业对话</div>
+        <div class="feature-desc">CBT+依恋理论<br>先共情再拆解</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛠</div>
+        <div class="feature-title">实用工具</div>
+        <div class="feature-desc">呼吸法·日记·打卡<br>每天可操作</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Assessment Page ===== -->
+<div id="page-assessment" class="page assessment-page">
+  <div class="assessment-container">
+    <div class="assessment-progress">
+      <div class="progress-bar"><div class="progress-fill" id="assess-progress" style="width:0%"></div></div>
+      <span class="progress-text" id="assess-step-text">0/6</span>
+    </div>
+    <div id="assess-card" class="assessment-card">
+      <!-- Dynamic content -->
+    </div>
+    <div id="assess-result" class="assessment-result">
+      <!-- Dynamic result -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== Chat Page ===== -->
+<div id="page-chat" class="page chat-page">
+  <div class="chat-container">
+    <div class="chat-sidebar">
+      <div>
+        <div class="sidebar-section-title">议题分类</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+          <span class="type-tag" data-type="emotion">🌊 情绪风暴</span>
+          <span class="type-tag" data-type="cognition">🌀 认知扭曲</span>
+          <span class="type-tag" data-type="behavior">🔄 行为困局</span>
+          <span class="type-tag" data-type="self">🌱 自我重建</span>
+          <span class="type-tag" data-type="relation">🪞 关系反思</span>
+        </div>
+      </div>
+      <div class="sidebar-tip">
+        💡 <strong>小贴士：</strong>分手后的情绪波动是正常的哀悼反应。你不是"太脆弱"，你是在经历一个真实的丧失。
+      </div>
+      <div class="sidebar-tip">
+        🔒 <strong>安全提醒：</strong>如果你持续两周以上无法正常生活，或有自伤念头，请立即拨打24小时心理援助热线：<strong>400-161-9995</strong>
+      </div>
+    </div>
+    <div class="chat-main">
+      <div class="chat-header">
+        <div class="chat-avatar">🕊</div>
+        <div class="chat-header-info">
+          <h3>分手大师</h3>
+          <p>● 在线 · 随时倾听</p>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <!-- Messages will be dynamically added -->
+      </div>
+      <div class="chat-input-area">
+        <div class="chat-suggestions" id="chat-suggestions">
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">我还是无法接受分手</button>
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">我觉得都是我的错</button>
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">我忍不住视奸他的社交</button>
+          <button class="chat-suggestion" onclick="sendSuggestion(this)">我害怕一个人待着</button>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" type="text" placeholder="说说你现在的感受..." onkeydown="if(event.key==='Enter')sendMessage()">
+          <button class="chat-send" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toolkit Page ===== -->
+<div id="page-toolkit" class="page toolkit-page">
+  <div class="toolkit-container">
+    <div class="toolkit-header fade-in-up">
+      <h2>🛠 恢复工具箱</h2>
+      <p>每一个小工具都有心理学循证支撑，选你现在需要的</p>
+    </div>
+    <div class="toolkit-grid">
+      <div class="toolkit-card" onclick="openTool('breathe')">
+        <span class="toolkit-card-tag instant">即时</span>
+        <div class="toolkit-card-icon">🫁</div>
+        <div class="toolkit-card-title">4-7-8 呼吸法</div>
+        <div class="toolkit-card-desc">焦虑来袭时，用呼吸切换神经系统模式。吸气4秒→屏息7秒→呼气8秒</div>
+      </div>
+      <div class="toolkit-card" onclick="openTool('journal')">
+        <span class="toolkit-card-tag daily">每日</span>
+        <div class="toolkit-card-icon">📝</div>
+        <div class="toolkit-card-title">情绪日记</div>
+        <div class="toolkit-card-desc">把混乱的感受写成文字，本身就是一种情绪处理。引导式提示帮你开始</div>
+      </div>
+      <div class="toolkit-card" onclick="openTool('mood')">
+        <span class="toolkit-card-tag daily">每日</span>
+        <div class="toolkit-card-icon">🌤</div>
+        <div class="toolkit-card-title">情绪打卡</div>
+        <div class="toolkit-card-desc">每天记录一次心情，7天后回看——你会发现情绪不是一条直线</div>
+      </div>
+      <div class="toolkit-card" onclick="openTool('delay')">
+        <span class="toolkit-card-tag instant">即时</span>
+        <div class="toolkit-card-icon">⏱</div>
+        <div class="toolkit-card-title">冲动延迟器</div>
+        <div class="toolkit-card-desc">想联系TA？先打开这个。20分钟后如果你还想，再决定</div>
+      </div>
+      <div class="toolkit-card" onclick="openTool('compromise')">
+        <span class="toolkit-card-tag deep">深度</span>
+        <div class="toolkit-card-icon">📋</div>
+        <div class="toolkit-card-title">妥协清单</div>
+        <div class="toolkit-card-desc">写下你在关系里放弃和妥协的事，从那里反推你真正想要什么</div>
+      </div>
+      <div class="toolkit-card" onclick="openTool('goodbye')">
+        <span class="toolkit-card-tag deep">深度</span>
+        <div class="toolkit-card-icon">✉️</div>
+        <div class="toolkit-card-title">告别信</div>
+        <div class="toolkit-card-desc">写一封不会寄出的信，给这段感情一个真实的句号</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Tracker Page ===== -->
+<div id="page-tracker" class="page tracker-page">
+  <div class="tracker-container">
+    <div class="tracker-header fade-in-up">
+      <h2>🌱 恢复进度</h2>
+      <p>恢复不是直线上升，有起伏才是真实的</p>
+    </div>
+    <div class="tracker-card">
+      <h4>🔥 连续打卡</h4>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+        <span style="font-size:36px;font-weight:700;color:var(--primary);" id="streak-count">0</span>
+        <span style="font-size:14px;color:var(--text-light);">天</span>
+      </div>
+      <div class="streak-bar" id="streak-bar"></div>
+    </div>
+    <div class="tracker-card">
+      <h4>📊 近7天心情</h4>
+      <div class="mood-history" id="mood-history"></div>
+    </div>
+    <div class="tracker-card">
+      <h4>🪜 恢复里程碑</h4>
+      <div class="milestone-list">
+        <div class="milestone"><span class="milestone-icon">😤</span><span class="milestone-text">允许自己崩溃，不再强装没事</span><span class="milestone-status done">已完成</span></div>
+        <div class="milestone"><span class="milestone-icon">🔍</span><span class="milestone-text">识别自己的情绪类型和认知模式</span><span class="milestone-status current">进行中</span></div>
+        <div class="milestone"><span class="milestone-icon">🚫</span><span class="milestone-text">能停下视奸/纠缠的冲动行为</span><span class="milestone-status locked">待解锁</span></div>
+        <div class="milestone"><span class="milestone-icon">🌱</span><span class="milestone-text">开始做一件"只为自己"的事</span><span class="milestone-status locked">待解锁</span></div>
+        <div class="milestone"><span class="milestone-icon">🕊</span><span class="milestone-text">偶尔想起TA，但不被驱动</span><span class="milestone-status locked">待解锁</span></div>
+      </div>
+    </div>
+    <div class="tracker-card">
+      <h4>💡 今日提醒</h4>
+      <div style="font-size:14px;line-height:1.7;color:var(--text-light);padding:4px 0;">
+        真正的放下不是"再也没有感觉"，而是"有感觉但不被驱动"。偶尔的不舒服是正常的余震，不是旧情未了。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Tool Modals ===== -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content">
+    <!-- Dynamic modal content -->
+  </div>
+</div>
+
+<script>
+// ===== Page Navigation =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === name);
+  });
+  if (name === 'chat' && !chatInitialized) initChat();
+  if (name === 'assessment' && !assessmentInitialized) initAssessment();
+  if (name === 'tracker') initTracker();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.nav-link').forEach(l => {
+  l.addEventListener('click', () => showPage(l.dataset.page));
+});
+
+// ===== Assessment System =====
+let assessmentInitialized = false;
+let assessStep = 0;
+let assessAnswers = [];
+
+const assessQuestions = [
+  {
+    q: "你现在最常有的感受是什么？",
+    options: [
+      { text: "我不相信这是真的，TA会回来的", type: "emotion", sub: "否认与震惊" },
+      { text: "我很生气，凭什么这样对我", type: "emotion", sub: "愤怒与怨恨" },
+      { text: "我很悲伤，什么都提不起劲", type: "emotion", sub: "悲伤与丧失" },
+      { text: "我很害怕，担心再也找不到人", type: "emotion", sub: "焦虑与恐惧" },
+    ]
+  },
+  {
+    q: "当你想到这段关系结束时，脑子里最常出现什么想法？",
+    options: [
+      { text: "都是我的错，是我不够好", type: "cognition", sub: "自我归因" },
+      { text: "TA其实对我很好，是我放走了TA", type: "cognition", sub: "对方理想化" },
+      { text: "我这辈子完了，再也找不到了", type: "cognition", sub: "灾难化未来" },
+      { text: "TA那些行为其实是在乎我", type: "cognition", sub: "关系误读" },
+    ]
+  },
+  {
+    q: "分手后你最常做的行为是什么？",
+    options: [
+      { text: "忍不住联系TA，发消息、打电话、找TA", type: "behavior", sub: "纠缠挽回" },
+      { text: "不想出门，不想见人", type: "behavior", sub: "社交回避" },
+      { text: "疯狂购物/喝酒/找新的人，让自己不空", type: "behavior", sub: "冲动代偿" },
+      { text: "反复翻TA的社交和我们的聊天记录", type: "behavior", sub: "监视反刍" },
+    ]
+  },
+  {
+    q: "现在最困扰你的自我问题是？",
+    options: [
+      { text: "我不知道自己是谁，我的生活全是TA", type: "self", sub: "身份迷失" },
+      { text: "我觉得没人会再爱我了", type: "self", sub: "自尊坍塌" },
+      { text: "我特别害怕一个人待着", type: "self", sub: "独处恐惧" },
+      { text: "我不知道我到底想要什么", type: "self", sub: "价值重估" },
+    ]
+  },
+  {
+    q: "回头看你的感情经历，你注意到了什么？",
+    options: [
+      { text: "我好像每段恋爱都在重复同样的模式", type: "relation", sub: "依恋识别" },
+      { text: "TA的很多行为其实是控制，但我当时不觉得", type: "relation", sub: "边界觉醒" },
+      { text: "我总被'需要我拯救'的人吸引", type: "relation", sub: "创伤重演" },
+      { text: "我感觉自己在慢慢走出来", type: "relation", sub: "告别完成" },
+    ]
+  },
+  {
+    q: "你觉得现在最需要什么？",
+    options: [
+      { text: "有人听我说，别急着给我建议", type: "emotion", sub: "悲伤与丧失" },
+      { text: "帮我理清脑子里的乱七八糟", type: "cognition", sub: "自我归因" },
+      { text: "给我一个能停下来的方法", type: "behavior", sub: "纠缠挽回" },
+      { text: "帮我重新找到自己", type: "self", sub: "身份迷失" },
+    ]
+  },
+];
+
+const typeLabels = {
+  emotion: { name: "情绪风暴", icon: "🌊", color: "#5B9BAF", bg: "#E3F2F6" },
+  cognition: { name: "认知扭曲", icon: "🌀", color: "#B87D4A", bg: "#FDE9D9" },
+  behavior: { name: "行为困局", icon: "🔄", color: "#6B9E5A", bg: "#E2EFDA" },
+  self: { name: "自我重建", icon: "🌱", color: "#A66B6B", bg: "#F2DCDB" },
+  relation: { name: "关系反思", icon: "🪞", color: "#7B6FA0", bg: "#E4DFEC" },
+};
+
+function initAssessment() {
+  assessmentInitialized = true;
+  assessStep = 0;
+  assessAnswers = [];
+  renderAssessStep();
+}
+
+function renderAssessStep() {
+  if (assessStep >= assessQuestions.length) {
+    showAssessResult();
+    return;
+  }
+  const q = assessQuestions[assessStep];
+  const progress = (assessStep / assessQuestions.length) * 100;
+  document.getElementById('assess-progress').style.width = progress + '%';
+  document.getElementById('assess-step-text').textContent = assessStep + '/' + assessQuestions.length;
+
+  const card = document.getElementById('assess-card');
+  card.style.display = 'block';
+  document.getElementById('assess-result').style.display = 'none';
+  card.innerHTML = `
+    <div class="assessment-question">${q.q}</div>
+    <div class="assessment-options">
+      ${q.options.map((o, i) => `
+        <div class="assessment-option" onclick="selectAssessOption(${i})">${o.text}</div>
+      `).join('')}
+    </div>
+  `;
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeInUp 0.4s ease';
+}
+
+function selectAssessOption(idx) {
+  const q = assessQuestions[assessStep];
+  const options = document.querySelectorAll('.assessment-option');
+  options.forEach((o, i) => o.classList.toggle('selected', i === idx));
+  setTimeout(() => {
+    assessAnswers.push(q.options[idx]);
+    assessStep++;
+    renderAssessStep();
+  }, 300);
+}
+
+function showAssessResult() {
+  document.getElementById('assess-card').style.display = 'none';
+  const result = document.getElementById('assess-result');
+  result.style.display = 'block';
+
+  // Count types
+  const typeCounts = {};
+  assessAnswers.forEach(a => {
+    typeCounts[a.type] = (typeCounts[a.type] || 0) + 1;
+  });
+  const mainType = Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0][0];
+  const mainSub = assessAnswers.filter(a => a.type === mainType)[0]?.sub || '';
+  const info = typeLabels[mainType];
+
+  const subInsights = {
+    "否认与震惊": ["你的否认反应是大脑的保护机制", "区分'暂时性冲突'和'决定性终结'", "尝试72小时观察窗口替代无限等待"],
+    "愤怒与怨恨": ["愤怒在保护你的自我边界", "报复冲动来自'我的痛需要被看见'", "对方的归咎是其逃避机制，不是你的问题"],
+    "悲伤与丧失": ["你经历的悲伤和丧亲反应非常接近", "多重丧失叠加放大了痛苦", "现在不是振作的时候，是安全崩溃的时候"],
+    "焦虑与恐惧": ["焦虑有两条线索需要分别处理", "文化叙事在放大你的紧迫感", "交感神经需要先被安抚"],
+    "自我归因": ["你用过于锋利的刀解剖自己", "'黏人'可能是合理需求的应激表达", "'我不配被爱'是前置信念不是推论"],
+    "对方理想化": ["你在选择性注意——突出好的、模糊坏的", "用给朋友的善意标准对待自己", "'他好的时候很好'和'他有伤害性行为'同时为真"],
+    "灾难化未来": ["灾难链的每一步都是跳跃而非推理", "悲伤在收窄你的视野（隧道视野）", "5年后回看，你会高估这件事的长期影响"],
+    "关系误读": ["你的逻辑闭环让任何行为都成了爱的证据", "关键是'这种爱够不够我'", "对深度联结的需求是合理的"],
+    "纠缠挽回": ["焦虑型依恋系统在尖叫'重新连接'", "每次纠缠都在训练焦虑回路", "20分钟延迟法+阻力设计比意志力更有效"],
+    "社交回避": ["安慰不同步让你更孤独", "分手不是失败，是一个决定的接受方", "从便利店出门开始，重建'外部世界安全'"],
+    "冲动代偿": ["代偿行为短期止痛长期增伤", "你已经从逃避痛苦变成制造新痛苦", "'延迟10分钟'比'不要做'更有效"],
+    "监视反刍": ["监视与不监视两难无解", "翻旧记录是在找'如果重来'的替代结局", "把'寻找原因'转变成'提取经验'"],
+    "身份迷失": ["身份融合是深度关系的自然结果", "低赌注实验：每周试一件新事", "你的'我'还在，只是被'我们'印记盖住了"],
+    "自尊坍塌": ["分手暴露了而非制造了'我不值得'", "核心信念是前置的，不是分手推论", "自尊的砖是一块一块小选择垒起来的"],
+    "独处恐惧": ["你怕的不是独处而是内部对话泛滥", "渐进脱敏：5→10→15分钟", "目标是'独处不崩溃'，不是'爱上独处'"],
+    "价值重估": ["知道'不想要'是知道'想要'的前一步", "妥协清单帮你反推价值排序", "你失去了关系，但可能正在重新找回自己"],
+    "依恋识别": ["你看到了焦虑型依恋的循环模式", "确认冲动恰恰消耗安全感来源", "'问一次+等24小时'是最小行为改变"],
+    "边界觉醒": ["你把控制解读为在乎", "'被关注'和'被控制'是两件事", "下次用'关注+自主性'双维度检验关系"],
+    "创伤重演": ["拯救者角色是跨关系甚至跨代际的模式", "你不是被'需要拯救的人'吸引而是被'我有用'吸引", "去掉'我能帮他变好'，你还愿意在一起吗？"],
+    "告别完成": ["放下≠无感，是有感觉但不被驱动", "偶尔的不舒服是正常余震", "他的存在是否还在决定你的情绪和选择？"],
+  };
+
+  const insights = subInsights[mainSub] || ["你正在经历真实的痛苦", "允许自己感受，不急于振作", "小步前进比大步跃进更可持续"];
+
+  result.innerHTML = `
+    <div class="fade-in-up">
+      <div class="result-type-badge" style="background:${info.bg};color:${info.color};">
+        ${info.icon} ${info.name}
+      </div>
+      <div class="result-title">你的核心议题：${mainSub}</div>
+      <div class="result-subtitle">这是你当前最突出的心理模式。了解它不是为了贴标签，而是为了知道从哪里开始。</div>
+      <div class="result-insights">
+        ${insights.map(ins => `
+          <div class="result-insight-item">
+            <div class="insight-dot" style="background:${info.color}"></div>
+            <span>${ins}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="startChatWithType('${mainType}','${mainSub}')">开始针对性对话</button>
+        <button class="btn btn-secondary" onclick="showPage('toolkit')">浏览工具箱</button>
+      </div>
+    </div>
+  `;
+}
+
+function startChatWithType(type, sub) {
+  currentChatType = type;
+  currentChatSub = sub;
+  showPage('chat');
+}
+
+// ===== Chat System =====
+let chatInitialized = false;
+let currentChatType = null;
+let currentChatSub = null;
+
+const chatResponses = {
+  "否认与震惊": {
+    greetings: [
+      "我能感觉到你现在还无法完全相信这件事。那种'这不是真的'的感觉，是人在面对突然丧失时非常本能的反应。",
+      "你还在等他回来对吗？这种感觉不是'不够理性'，而是你的大脑在保护你免受一次性太大的冲击。"
+    ],
+    followups: [
+      "让我帮你区分一件事：吵架和分手不一样。吵架是情绪表达，分手是一个决定。你可以暂时不完全相信，同时为另一种可能做一点准备。",
+      "试着做一个最小实验：如果72小时内他没有主动联系，试着把'他在冷静'替换为'他在维持自己的决定'。你不需要立刻接受，但可以慢慢为'可能是真的'做一点心理准备。",
+      "否认反应有一个特点——你同时知道'结束了'又相信'他会回来'。这两条信念共存是正常的，但长期停留在否认里会延迟你的哀悼过程。允许自己悲伤，悲伤才是通向真正放下的路。"
+    ]
+  },
+  "愤怒与怨恨": {
+    greetings: [
+      "你的愤怒是完全正当的。被伤害还要被反咬一口，没有人能心平气和。",
+      "愤怒在这里有一个重要功能：它在保护你的边界，在告诉你'这不是我的错'。"
+    ],
+    followups: [
+      "让我帮你区分两件事：让愤怒帮你划清责任边界，和让愤怒支配你的行为，是不同的。报复的冲动来自'只有他痛了，我的痛才被看见'，但现实是：即使他痛了，你的痛也不会减少。",
+      "把'他说是我的错'这件事，稳稳地放在'这是他的逃避机制'这个位置上。你值得用这些能量做的，不是让他痛，是让自己好。",
+      "你的愤怒不需要被压抑，但它需要一个安全的出口。可以写下来、可以运动、可以对着枕头吼——表达愤怒，但不要让愤怒替你做决定。"
+    ]
+  },
+  "悲伤与丧失": {
+    greetings: [
+      "你现在感受到的悲伤，和丧亲的反应非常接近。你失去的不只是一段关系，还有日常生活的锚点。",
+      "我想告诉你：现在不是'振作'的时候，而是'安全地崩溃'的时候。允许自己悲伤。"
+    ],
+    followups: [
+      "请设置一个最低生存底线：每天至少一顿正餐，每天出门走15分钟。不需要开心地做，只需要机械地做。",
+      "你经历的叫'模糊丧失'——没有明确的终结仪式，哀悼找不到锚点。你可以做一个告别仪式：写一封不会寄出的信，选一个象征性的动作。这不是为了他，是为了给你一个句号。",
+      "如果持续两周以上无法进食或出现自伤念头，请立刻寻求专业帮助。这不是软弱，是自我保护。记住：400-161-9995，24小时心理援助热线。"
+    ]
+  },
+  "焦虑与恐惧": {
+    greetings: [
+      "你的焦虑有两条线索：对未来的不确定，和年龄带来的紧迫感。我们一条一条看。",
+      "失眠、心跳加速、觉得时间在追你——这是交感神经持续激活的状态。我们需要先安抚你的身体。"
+    ],
+    followups: [
+      "31岁不是'来不及'的年龄。你感受到的紧迫感来自一个文化叙事——'女性有保质期'。这个叙事不是事实，但它正在制造真实的焦虑。",
+      "四年恋爱让你把'和他结婚'当成了唯一的未来剧本。现在剧本失效了，不是你没有了未来，而是你需要写新剧本。",
+      "试试4-7-8呼吸法：吸气4秒→屏息7秒→呼气8秒。每天固定时间做10分钟，帮助神经系统从警报模式切换到修复模式。"
+    ]
+  },
+  "自我归因": {
+    greetings: [
+      "你正在用一把过于锋利的刀解剖自己——把一段关系的结束全部归因于自己的'问题'。",
+      "'都是我的错''我不配被爱'——这些话你说得很熟练，但它们经不起推敲。"
+    ],
+    followups: [
+      "'黏人'这个标签背后，可能是你对情感联结的合理需求在一段回应不足的关系里的应激表达。需求本身没有错。",
+      "一段关系的结束从来不是单因素事件。他的选择里有他的需求、他的沟通方式、他的决定，不全由你决定。",
+      "'我不配被爱'不是从这段关系里得出的结论，而是你带着它进入这段关系，现在又用它来解释分手——这是循环论证，不是事实。"
+    ]
+  },
+  "对方理想化": {
+    greetings: [
+      "你现在回忆他的方式，像是只保留了高光时刻——好的部分被放大，不好的部分被缩小了。",
+      "'他好的时候真的很好'——我不怀疑。但'好'和'有伤害性'可以同时存在。"
+    ],
+    followups: [
+      "请在心里做一个实验：写下他在关系里让你感到恐惧、委屈、不舒服的三个时刻。然后问自己——如果你最好的朋友遇到同样的情况，你会怎么说？",
+      "你值得用同样的善意对待自己。选择性注意是丧失后的常见反应，但你需要看到完整的画面。",
+      "'他好的时候很好'和'他有伤害性的行为'可以同时为真，而后者才是你分手的理由。"
+    ]
+  },
+  "灾难化未来": {
+    greetings: [
+      "你正在用灾难链连接现在和未来——'28岁分手→孤独终老→被嘲笑'。但每一步都是跳跃，不是推理。",
+      "你现在看到的'完了'，是悲伤给你加的滤镜，不是事实。"
+    ],
+    followups: [
+      "28岁到'老了一个人'之间有几十年的可能性空间。你现在看不到，是因为悲伤在收窄你的视野——这叫隧道视野。",
+      "你担心的'父母失望''亲戚嘲笑'，是你用自己的痛苦在推测别人的反应。真正爱你的人担心的是你的感受，不是你的婚恋状态。",
+      "做一个思维实验：五年后回头看今天的焦虑，你觉得你会认为自己当时低估了还是高估了？大多数人高估了。"
+    ]
+  },
+  "关系误读": {
+    greetings: [
+      "你在用'他做了什么'证明他爱你，用'爱不需要什么'解释他没做的。这形成了一个逻辑闭环。",
+      "你需要问自己的不是'他爱不爱我'，而是'这种程度的爱够不够我'。"
+    ],
+    followups: [
+      "'不让你看手机'+'经常不回消息'+'说忙'——这个模式指向的是选择性投入：维持基本运转，但回避深度联结。",
+      "'真正爱你的人不需要时刻在一起'——这句话没错，但它正在被用作辩护。不是在为爱辩护，而是在为'他不够投入'辩护。",
+      "对深度联结的需求不是'不独立'，而是合理的关系需求。你值得一种既有关注又有深度的爱。"
+    ]
+  },
+  "纠缠挽回": {
+    greetings: [
+      "你描述的是焦虑型依恋在丧失触发下的典型模式：你的系统在尖叫'重新连接！'。这不是'不理智'，这是你的依恋系统在紧急运转。",
+      "我知道你控制不住。这不是意志力的问题，是系统驱动的问题。"
+    ],
+    followups: [
+      "你每发一条消息、每等一次，都在训练一个回路：焦虑→冲动行为→短暂缓解→更多冲动。要打断它，不是靠意志力，而是靠替代。",
+      "试试这个：每次想联系他时，打开备忘录写下你想说的话，然后设一个20分钟计时器。20分钟后如果你还想发，再写一条。绝大多数时候，20分钟后的你已经不需要发了。",
+      "把他的联系方式移出常用列表——不是删除，是增加行动的阻力。同时，请记住：'失去他我活不下去'是感受不是事实。你还活着，你正在说话，这就是证据。"
+    ]
+  },
+  "社交回避": {
+    greetings: [
+      "你对朋友安慰的反感不是不领情——那些话和你内心的真实状态有落差。你还在'我只要他'的阶段，别人已经跳到'你会好起来'了。",
+      "'觉得丢人'——你把被分手等同于失败了。但分手不是失败，它是一个决定的接受方。"
+    ],
+    followups: [
+      "从小步开始：每天出门一次，不需要见任何人，哪怕只是去便利店。目的是让身体重新记住'外面的世界不危险'。",
+      "等出门这步稳了，找一个你不需要解释的朋友，只做平行陪伴——一起待着，不聊这件事。",
+      "你不需要向任何人证明你'已经好起来了'。你只需要对自己诚实。"
+    ]
+  },
+  "冲动代偿": {
+    greetings: [
+      "疯狂购物、喝酒、和陌生人在一起——你是在用强烈的感官刺激覆盖内心的空洞。短期有效，长期有害。",
+      "你说'觉得自己在恶心自己'——这标志着代偿已经从逃避痛苦变成了制造新的痛苦。"
+    ],
+    followups: [
+      "打断循环的关键不是'再也不做了'——禁令会反弹。而是'延迟10分钟'。告诉自己：我可以做，但10分钟后再做。",
+      "多数冲动在10分钟后自然衰减。冲动波峰过去了，行动意愿就降下来了。",
+      "建议暂时卸载交友软件。不是因为你'不应该'，而是你现在的状态不适合做这个选择。"
+    ]
+  },
+  "监视反刍": {
+    greetings: [
+      "你正在两难里：监视→新伤害，不监视→更多焦虑。无论怎么选都输。",
+      "反复翻聊天记录找'问题出在哪'——你是在寻找一个'如果重来'的替代结局。"
+    ],
+    followups: [
+      "设定'视奸时间窗口'：每天只在固定时段看15分钟，其他时间把社交软件放进一个叫'稍后'的文件夹。",
+      "翻聊天记录时，每翻到一段痛苦记忆，就写下一条你学到的东西。把'寻找原因'转变成'提取经验'。",
+      "即使你找到了某个节点，你无法回到那个节点重新选择。反事实思维不能改变过去，但可以帮你看清现在。"
+    ]
+  },
+  "身份迷失": {
+    greetings: [
+      "五年的时间足以让'我们'替代'我'。身份融合是深度亲密关系的自然结果，不是你的错。",
+      "你不是空白。你是在一个很深的'我们'印记下面，你的'我'还在。"
+    ],
+    followups: [
+      "尝试'低赌注实验'：每周做一个你没做过的事，不需要喜欢，只需要试。吃一次他不爱吃的东西，去一个他没陪你去过的地方。",
+      "每次实验后记录一个词：'还行''不喜欢''意外地开心'都算。三个月后回看，你的轮廓会开始出现。",
+      "不要急着'找到自己'——这不是一道有标准答案的题。身份重建比情绪恢复更慢，但也更重要。"
+    ]
+  },
+  "自尊坍塌": {
+    greetings: [
+      "'有他在的时候我可以假装自己是值得被爱的'——这意味着你从来不真的相信自己值得，他的存在只是挡板。",
+      "这个信念不是分手造成的，是分手暴露的。它在你心里更早就有了。"
+    ],
+    followups: [
+      "一段关系的结束不能证明'我不值得被爱'——就像一把钥匙打不开一扇门，不代表这扇门不存在，可能只是这把钥匙不对。",
+      "重建自尊不是对自己说'我很棒'——你不会信的。而是从最小的选择开始：今天吃什么、穿什么、几点出门。",
+      "自尊的砖是一块一块小选择垒起来的。你不需要大动作，只需要每天做一个属于自己的小决定。"
+    ]
+  },
+  "独处恐惧": {
+    greetings: [
+      "你害怕的不是独处，而是独处时涌入的内部对话——他的声音、你们说的话自动播放。",
+      "你用聊天和电视做背景音，本质上是在调高外部音量盖过内部噪音。短期有效，但长期训练了'无法与自我共处'。"
+    ],
+    followups: [
+      "渐进式脱敏：第一周每天5分钟安静独处，允许任何想法出现。注意到'哦，我又在想他了'，然后回到呼吸。不抵抗，不追随。",
+      "第二周10分钟，第三周15分钟。你不需要爱上独处，你需要的是'独处时我不会崩溃'这个最低保证。",
+      "当这个保证建立后，那些声音的音量会自然降低。"
+    ]
+  },
+  "价值重估": {
+    greetings: [
+      "'我知道现在的生活不是我想要的'——知道'不想要'是知道'想要'的前一步。这句话比你想的更有力量。",
+      "你为关系做的妥协，在关系结束后变成了悬空的选择——那个'为了'不存在了。"
+    ],
+    followups: [
+      "做一张'妥协清单'：写下你在这段关系里放弃的、改变的、搁置的每一件事。",
+      "对每一项问两个问题：如果现在重新选，我还愿意做这个妥协吗？如果不做这个妥协，我真正想要的是什么？",
+      "清单不是让你怨恨过去，而是帮你从妥协中反推出自己的价值排序。你失去了关系，但可能正在重新找回自己。"
+    ]
+  },
+  "依恋识别": {
+    greetings: [
+      "你不是'有问题'，你是在重复一个模式——焦虑型依恋的激活-过度寻求-推离循环。",
+      "好消息是：你已经看见了模式，而看见是改变的开始。"
+    ],
+    followups: [
+      "你的'不停确认'在试图获取安全感，但频繁确认传递给对方的是'你不信任我'，反而消耗爱意。",
+      "当确认冲动来时，练习'问一次+等待24小时'。你的依恋系统会自动启动，但你可以在行为上加一个间隔。",
+      "建议阅读《依恋》这本书，理解自己的依恋风格是打破循环的第一步。"
+    ]
+  },
+  "边界觉醒": {
+    greetings: [
+      "你的觉察很准确——那些行为确实是控制。你当时把控制解读为在乎，是因为被'管着'让你感觉被'看见'了。",
+      "'被管着比没人管好'——这个感受说明你对关注的渴求还在驱动你的判断。"
+    ],
+    followups: [
+      "你要做的不是否认'我需要被关注'，而是区分'被关注'和'被控制'。被关注是'你看到我、在乎我'，被控制是'你决定我能做什么'。",
+      "下一次恋爱时，把这两条线分开看：对方是否在关注你的同时尊重你的自主性？这就是边界。",
+      "你可以有被关注的需要，这个需要可以通过不控制你的方式被满足。"
+    ]
+  },
+  "创伤重演": {
+    greetings: [
+      "你看到了一个跨关系甚至跨代际的模式——'拯救者角色'。你不是被'需要拯救的人'吸引，是被'我有用武之地'的感觉吸引。",
+      "在你最早的关系模板里，'被需要'是你获得存在感的主要途径。"
+    ],
+    followups: [
+      "你习惯了用'照顾别人'来确认'我存在、我有价值'。当一个人不需要你拯救时，你反而不知道自己该做什么。",
+      "打破模式不是停止善良，而是区分'我选择帮助'和'我必须帮助才能存在'。",
+      "下次遇到心动的人，问自己：我是喜欢这个人，还是喜欢他需要我的感觉？去掉'我能帮他变好'，我还愿意和他在一起吗？"
+    ]
+  },
+  "告别完成": {
+    greetings: [
+      "真正的放下不是'再也没有任何感觉'，而是'有感觉但不被驱动'。",
+      "你描述的状态——不再每天想、偶尔想起不难受——这是哀悼过程接近完成的信号。"
+    ],
+    followups: [
+      "偶尔的'一点点不舒服'不是'没放下'的证据，是正常的丧失后余震。一个曾经重要的人开始了新生活，你有一丝感慨，这是人之常情。",
+      "判断是否真正放下的标准不是'有没有感觉'，而是：他的存在是否还在决定你的情绪走向和生活选择？",
+      "如果偶尔不舒服让你不安，可以在心里对那个感受说：'我知道你在，但我们已经不是以前的关系了。'这就是完成。"
+    ]
+  }
+};
+
+const suggestionMap = {
+  "我还是无法接受分手": "否认与震惊",
+  "我觉得都是我的错": "自我归因",
+  "我忍不住视奸他的社交": "监视反刍",
+  "我害怕一个人待着": "独处恐惧",
+  "他对我好的时候真的很好": "对方理想化",
+  "我忍不住想联系他": "纠缠挽回",
+  "我这辈子完了": "灾难化未来",
+  "我不知道自己是谁了": "身份迷失",
+  "我每天都在哭": "悲伤与丧失",
+  "我很愤怒": "愤怒与怨恨",
+  "他其实在控制我": "边界觉醒",
+  "我总是重复同样的模式": "依恋识别",
+};
+
+let chatMessageCount = 0;
+
+function initChat() {
+  chatInitialized = true;
+  const messages = document.getElementById('chat-messages');
+  messages.innerHTML = '';
+  chatMessageCount = 0;
+
+  const welcomeMsg = currentChatSub
+    ? `我看到了你的自测结果——你现在的核心议题是「${currentChatSub}」。我来陪你聊聊。${chatResponses[currentChatSub]?.greetings[0] || '你愿意跟我说说现在的感受吗？'}`
+    : '你好，我是分手大师 🕊\n\n我知道你现在可能很难受。无论你处于什么阶段，我都在这里。你可以说说你的感受，或者从下面的快捷话题开始。';
+
+  addMessage('ai', welcomeMsg);
+  updateSuggestions(currentChatSub);
+}
+
+function updateSuggestions(subType) {
+  const container = document.getElementById('chat-suggestions');
+  const defaultSuggestions = [
+    "我还是无法接受分手", "我觉得都是我的错",
+    "我忍不住视奸他的社交", "我害怕一个人待着"
+  ];
+  const subSuggestions = {
+    "否认与震惊": ["他只是一时生气对吧", "我觉得他会回来", "我一直在等他消息", "我不相信这是真的"],
+    "愤怒与怨恨": ["凭什么他犯错还怪我", "我想让他也尝尝这种痛", "我气得浑身发抖", "我无法原谅他"],
+    "悲伤与丧失": ["我每天都在哭", "我什么都不想做", "生活失去了意义", "连猫都见不到"],
+    "焦虑与恐惧": ["我还能找到人吗", "我焦虑到失眠", "时间在追着我跑", "我害怕重新开始"],
+    "自我归因": ["都是我的错", "我不配被爱", "是我太黏人了", "如果当时我做得更好"],
+    "对方理想化": ["他好的时候真的很好", "我应该回去找他", "再也遇不到这么好的人", "分手可能是个错误"],
+    "灾难化未来": ["我这辈子完了", "再也找不到人了", "父母会失望死", "只能一个人过"],
+    "关系误读": ["他只是不善表达", "真正爱你不需要时刻在一起", "他说忙但记得给我买礼物", "他不让看手机是信任问题"],
+    "纠缠挽回": ["我给他发了200条消息", "我去他公司等过", "我控制不住想联系他", "我愿意变成他喜欢的样子"],
+    "社交回避": ["我不想见朋友", "我觉得很丢人", "安慰让我更难受", "我只想要他"],
+    "冲动代偿": ["我疯狂购物", "我去酒吧喝酒", "我下载了交友软件", "事后特别后悔"],
+    "监视反刍": ["我每天看他的社交", "我反复翻聊天记录", "我找哪里出了问题", "看不到更焦虑"],
+    "身份迷失": ["我不知道自己是谁", "我的生活全是围绕他", "我喜欢什么完全空白", "我该做什么"],
+    "自尊坍塌": ["没人会再爱我了", "我不敢照镜子", "他都不选我了", "所有人都能看出我的不好"],
+    "独处恐惧": ["我害怕一个人", "安静时脑子里全是他的声音", "我需要背景音", "只要不一个人待着就行"],
+    "价值重估": ["我放弃了很多", "我不知道我想要什么", "现在的生活不是我想要的", "我原本想考研"],
+    "依恋识别": ["每段恋爱都一样", "我总怕对方离开", "我不停确认他爱不爱我", "我是不是有问题"],
+    "边界觉醒": ["他在控制我吗", "被管着比没人管好", "他翻我手机", "他说是不在乎"],
+    "创伤重演": ["我总被需要拯救的人吸引", "我筋疲力尽被拖垮", "从小就在照顾别人", "我停不下来"],
+    "告别完成": ["我好多了但不确定", "偶尔还是会不舒服", "我是真的放下了吗", "我打包了他的东西"],
+  };
+
+  const suggestions = subType && subSuggestions[subType] ? subSuggestions[subType] : defaultSuggestions;
+  container.innerHTML = suggestions.map(s => `<button class="chat-suggestion" onclick="sendSuggestion(this)">${s}</button>`).join('');
+}
+
+function addMessage(role, text) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+  div.innerHTML = `
+    <div class="message-avatar">${role === 'ai' ? '🕊' : '🧑'}</div>
+    <div class="message-bubble">${text.replace(/\n/g, '<br>')}</div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  chatMessageCount++;
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'message ai';
+  div.id = 'typing-indicator';
+  div.innerHTML = `
+    <div class="message-avatar">🕊</div>
+    <div class="typing-indicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+// 后端 API 地址（部署后替换为实际地址）
+const API_BASE = window.BREAKUP_API_BASE || '/api';
+let conversationHistory = [];
+
+async function getResponse(text) {
+  try {
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: text,
+        subType: currentChatSub || undefined,
+        conversationHistory: conversationHistory.slice(-10), // 最近5轮
+      }),
+    });
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+    // 更新对话历史
+    conversationHistory.push({ role: 'user', content: text });
+    conversationHistory.push({ role: 'assistant', content: data.reply });
+    // 更新 sub_type
+    if (data.subType) {
+      currentChatSub = data.subType;
+      updateSuggestions(data.subType);
+    }
+    return data.reply;
+  } catch (e) {
+    // 后端不可用时，回退到本地回复
+    console.warn('API unavailable, using local fallback');
+    return getLocalFallback(text);
+  }
+}
+
+// 本地 fallback（后端不可用时）
+function getLocalFallback(text) {
+  let subType = currentChatSub;
+  for (const [key, val] of Object.entries(suggestionMap)) {
+    if (text.includes(key) || key.includes(text)) { subType = val; break; }
+  }
+  if (!subType) subType = "悲伤与丧失";
+  const pool = chatResponses[subType];
+  if (!pool) return "我在听。你愿意多说说吗？";
+  if (chatMessageCount <= 2) return pool.greetings[Math.floor(Math.random() * pool.greetings.length)];
+  return pool.followups[Math.floor(Math.random() * pool.followups.length)];
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMessage('user', text);
+  showTyping();
+  getResponse(text).then(response => {
+    removeTyping();
+    addMessage('ai', response);
+  }).catch(() => {
+    removeTyping();
+    addMessage('ai', getLocalFallback(text));
+  });
+}
+
+async function sendSuggestion(btn) {
+  const text = btn.textContent;
+  addMessage('user', text);
+  showTyping();
+  try {
+    const response = await getResponse(text);
+    removeTyping();
+    addMessage('ai', response);
+  } catch(e) {
+    removeTyping();
+    const sub = suggestionMap[text];
+    if (sub) { currentChatSub = sub; updateSuggestions(sub); }
+    addMessage('ai', getLocalFallback(text));
+  }
+}
+
+// ===== Toolkit Tools =====
+function openTool(tool) {
+  const overlay = document.getElementById('modal-overlay');
+  const content = document.getElementById('modal-content');
+
+  const tools = {
+    breathe: {
+      title: '🫁 4-7-8 呼吸法',
+      body: `
+        <div class="breathe-container">
+          <p style="font-size:14px;color:var(--text-light);margin-bottom:20px;">吸气4秒 → 屏息7秒 → 呼气8秒<br>重复3-4次，帮助神经系统从警报模式切换到修复模式</p>
+          <div class="breathe-circle" id="breathe-circle">准备开始</div>
+          <div class="breathe-status" id="breathe-status">点击下方按钮开始</div>
+          <div class="breathe-counter" id="breathe-counter" style="display:none"></div>
+          <button class="btn btn-primary btn-small" id="breathe-btn" onclick="startBreathe()" style="margin-top:16px;">开始练习</button>
+        </div>
+      `
+    },
+    journal: {
+      title: '📝 情绪日记',
+      body: `
+        <div class="journal-prompt" id="journal-prompt">
+          💭 今天的提示：此刻你最真实的感受是什么？不需要整理，不需要合理，就写你心里冒出来的第一个词。
+        </div>
+        <textarea class="journal-area" id="journal-text" placeholder="在这里自由地写...不需要逻辑，不需要完美，只需要真实"></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;">
+          <button class="btn btn-ghost btn-small" onclick="changeJournalPrompt()">换一个提示</button>
+          <button class="btn btn-primary btn-small" onclick="saveJournal()">保存</button>
+        </div>
+      `
+    },
+    mood: {
+      title: '🌤 情绪打卡',
+      body: `
+        <p style="font-size:14px;color:var(--text-light);margin-bottom:16px;">你现在的心情是什么？选一个最接近的</p>
+        <div class="mood-grid" id="mood-grid">
+          <button class="mood-btn" data-mood="1" onclick="selectMood(this)">😢</button>
+          <button class="mood-btn" data-mood="2" onclick="selectMood(this)">😔</button>
+          <button class="mood-btn" data-mood="3" onclick="selectMood(this)">😐</button>
+          <button class="mood-btn" data-mood="4" onclick="selectMood(this)">😌</button>
+          <button class="mood-btn" data-mood="5" onclick="selectMood(this)">🙂</button>
+        </div>
+        <div id="mood-note" style="display:none;margin-top:16px;">
+          <textarea class="journal-area" style="min-height:80px;" placeholder="想补充一句吗？（可选）" id="mood-note-text"></textarea>
+          <button class="btn btn-primary btn-small" style="margin-top:8px;" onclick="saveMoodCheckin()">记录今天</button>
+        </div>
+      `
+    },
+    delay: {
+      title: '⏱ 冲动延迟器',
+      body: `
+        <div style="text-align:center;padding:20px 0;">
+          <p style="font-size:15px;color:var(--text);margin-bottom:8px;">想联系TA？</p>
+          <p style="font-size:14px;color:var(--text-light);margin-bottom:24px;">先等20分钟。把你想说的话写在下面——<br>20分钟后如果你还想发，再决定。</p>
+          <div style="font-size:64px;font-weight:700;color:var(--primary);margin:16px 0;" id="delay-timer">20:00</div>
+          <textarea class="journal-area" style="min-height:100px;margin-bottom:16px;" placeholder="把你现在想对TA说的话写在这里..." id="delay-text"></textarea>
+          <button class="btn btn-primary btn-small" id="delay-btn" onclick="startDelay()">开始20分钟倒计时</button>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">绝大多数时候，20分钟后的你已经不需要发了</p>
+        </div>
+      `
+    },
+    compromise: {
+      title: '📋 妥协清单',
+      body: `
+        <p style="font-size:14px;color:var(--text-light);margin-bottom:16px;">写下你在关系里放弃的、改变的、搁置的事。然后对每一项问两个问题。</p>
+        <div id="compromise-list">
+          <div class="compromise-item" style="display:flex;gap:8px;margin-bottom:10px;align-items:flex-start;">
+            <input type="text" placeholder="我放弃/改变了..." style="flex:1;padding:10px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);font-family:var(--font);font-size:14px;outline:none;">
+            <button class="btn btn-ghost btn-small" onclick="this.parentElement.remove()" style="color:var(--danger);">✕</button>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-small" onclick="addCompromiseItem()" style="margin:8px 0 16px;">+ 添加一项</button>
+        <div style="background:#FFFAF6;border-radius:var(--radius-sm);padding:14px;font-size:13px;color:var(--text-light);border-left:3px solid var(--primary);">
+          💡 对每一项问自己：<br>1. 如果现在重新选，我还愿意做这个妥协吗？<br>2. 如果不做这个妥协，我真正想要的是什么？
+        </div>
+      `
+    },
+    goodbye: {
+      title: '✉️ 告别信',
+      body: `
+        <div class="journal-prompt">
+          这是一封<strong>不会寄出</strong>的信。写下来，是为了给这段真实存在过的感情一个真实的句号。<br>把你想当面说却说不出的话都写在这里。
+        </div>
+        <textarea class="journal-area" id="goodbye-text" style="min-height:200px;" placeholder="亲爱的..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;">
+          <button class="btn btn-secondary btn-small" onclick="ritualGoodbye()">举行告别仪式</button>
+          <button class="btn btn-primary btn-small" onclick="saveGoodbye()">保存</button>
+        </div>
+      `
+    }
+  };
+
+  const toolData = tools[tool];
+  if (!toolData) return;
+
+  content.innerHTML = `
+    <div class="modal-header">
+      <h3>${toolData.title}</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">${toolData.body}</div>
+  `;
+  overlay.classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+}
+
+// ===== Breathing Exercise =====
+let breatheRunning = false;
+function startBreathe() {
+  if (breatheRunning) return;
+  breatheRunning = true;
+  const btn = document.getElementById('breathe-btn');
+  btn.textContent = '练习中...';
+  btn.disabled = true;
+  const circle = document.getElementById('breathe-circle');
+  const status = document.getElementById('breathe-status');
+  const counter = document.getElementById('breathe-counter');
+  counter.style.display = 'block';
+
+  const phases = [
+    { text: '吸气...', duration: 4000, cls: 'inhale' },
+    { text: '屏息...', duration: 7000, cls: 'hold' },
+    { text: '呼气...', duration: 8000, cls: 'exhale' },
+  ];
+
+  let round = 0;
+  const maxRounds = 3;
+
+  function runPhase(phaseIdx) {
+    if (round >= maxRounds) {
+      circle.className = 'breathe-circle';
+      circle.textContent = '完成 🌿';
+      status.textContent = '很好，你刚刚安抚了你的神经系统';
+      counter.style.display = 'none';
+      btn.textContent = '再来一次';
+      btn.disabled = false;
+      breatheRunning = false;
+      return;
+    }
+    const phase = phases[phaseIdx];
+    status.textContent = phase.text;
+    circle.className = 'breathe-circle ' + phase.cls;
+
+    let seconds = phase.duration / 1000;
+    counter.textContent = seconds;
+    const interval = setInterval(() => {
+      seconds--;
+      counter.textContent = seconds;
+      if (seconds <= 0) clearInterval(interval);
+    }, 1000);
+
+    setTimeout(() => {
+      const nextPhase = phaseIdx + 1;
+      if (nextPhase >= phases.length) {
+        round++;
+        runPhase(0);
+      } else {
+        runPhase(nextPhase);
+      }
+    }, phase.duration);
+  }
+  runPhase(0);
+}
+
+// ===== Journal =====
+const journalPrompts = [
+  "此刻你最真实的感受是什么？不需要整理，不需要合理，就写你心里冒出来的第一个词。",
+  "如果悲伤有颜色，它现在是什么颜色？什么形状？",
+  "你今天做了什么让自己稍微好过一点的事？哪怕很小。",
+  "给此刻的自己写一句话，像给好朋友写信那样。",
+  "如果明天的你比今天好一点点，那一点点会是什么？",
+  "你现在最需要听到的一句话是什么？自己对自己说。",
+];
+let promptIdx = 0;
+
+function changeJournalPrompt() {
+  promptIdx = (promptIdx + 1) % journalPrompts.length;
+  document.getElementById('journal-prompt').innerHTML = '💭 今天的提示：' + journalPrompts[promptIdx];
+}
+
+function saveJournal() {
+  const text = document.getElementById('journal-text').value;
+  if (!text.trim()) return;
+  const journals = JSON.parse(localStorage.getItem('breakup_journals') || '[]');
+  journals.push({ date: new Date().toISOString(), text });
+  localStorage.setItem('breakup_journals', JSON.stringify(journals));
+  document.getElementById('journal-text').value = '';
+  const area = document.getElementById('journal-text');
+  area.placeholder = '已保存 ✨ 继续写或关上都行';
+  setTimeout(() => { area.placeholder = '在这里自由地写...'; }, 2000);
+}
+
+// ===== Mood =====
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('mood-note').style.display = 'block';
+}
+
+function saveMoodCheckin() {
+  const selected = document.querySelector('.mood-btn.selected');
+  if (!selected) return;
+  const mood = selected.dataset.mood;
+  const note = document.getElementById('mood-note-text')?.value || '';
+  const moods = JSON.parse(localStorage.getItem('breakup_moods') || '[]');
+  moods.push({ date: new Date().toISOString(), mood: parseInt(mood), note });
+  localStorage.setItem('breakup_moods', JSON.stringify(moods));
+  closeModal();
+}
+
+// ===== Delay Timer =====
+let delayInterval = null;
+function startDelay() {
+  const btn = document.getElementById('delay-btn');
+  btn.disabled = true;
+  btn.textContent = '倒计时中...';
+  let totalSeconds = 20 * 60;
+  const timer = document.getElementById('delay-timer');
+
+  delayInterval = setInterval(() => {
+    totalSeconds--;
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    timer.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    if (totalSeconds <= 0) {
+      clearInterval(delayInterval);
+      timer.textContent = '00:00';
+      btn.textContent = '20分钟到了，你还想发吗？';
+      btn.disabled = false;
+      btn.onclick = () => {
+        timer.textContent = '20:00';
+        btn.textContent = '开始20分钟倒计时';
+        btn.onclick = startDelay;
+      };
+    }
+  }, 1000);
+}
+
+// ===== Compromise List =====
+function addCompromiseItem() {
+  const list = document.getElementById('compromise-list');
+  const div = document.createElement('div');
+  div.className = 'compromise-item';
+  div.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;align-items:flex-start;';
+  div.innerHTML = `
+    <input type="text" placeholder="我放弃/改变了..." style="flex:1;padding:10px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);font-family:var(--font);font-size:14px;outline:none;">
+    <button class="btn btn-ghost btn-small" onclick="this.parentElement.remove()" style="color:var(--danger);">✕</button>
+  `;
+  list.appendChild(div);
+}
+
+// ===== Goodbye Letter =====
+function saveGoodbye() {
+  const text = document.getElementById('goodbye-text').value;
+  if (!text.trim()) return;
+  const letters = JSON.parse(localStorage.getItem('breakup_goodbye') || '[]');
+  letters.push({ date: new Date().toISOString(), text });
+  localStorage.setItem('breakup_goodbye', JSON.stringify(letters));
+  const area = document.getElementById('goodbye-text');
+  area.placeholder = '已保存 ✨';
+}
+
+function ritualGoodbye() {
+  const text = document.getElementById('goodbye-text')?.value || '';
+  if (!text.trim()) {
+    alert('先写点什么吧。不需要长，真实就好。');
+    return;
+  }
+  saveGoodbye();
+  const content = document.getElementById('modal-content');
+  content.innerHTML = `
+    <div class="modal-header">
+      <h3>✉️ 告别仪式</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:40px 28px;">
+      <div style="font-size:48px;margin-bottom:16px;">🕊</div>
+      <p style="font-size:16px;font-weight:500;margin-bottom:8px;">你的信已经写下</p>
+      <p style="font-size:14px;color:var(--text-light);margin-bottom:24px;">选择一个象征性的动作，完成告别</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-small" onclick="ritualAction('burn')">🔥 象征性焚化</button>
+        <button class="btn btn-secondary btn-small" onclick="ritualAction('box')">📦 放入记忆盒子</button>
+        <button class="btn btn-secondary btn-small" onclick="ritualAction('release')">🕊 放飞</button>
+      </div>
+      <div id="ritual-result" style="margin-top:24px;display:none;"></div>
+    </div>
+  `;
+}
+
+function ritualAction(action) {
+  const result = document.getElementById('ritual-result');
+  const messages = {
+    burn: '🔥 你的信在象征性的火焰中化为了灰烬。那些话被说出来了，被听见了——被你自己。这就够了。',
+    box: '📦 你的信被放入了记忆盒子。它在那里，但不在这里。你可以在需要时打开，也可以永远不再打开。',
+    release: '🕊 你的信被轻轻放飞。那些感受有了出口，它们不再只住在你心里。你给了它们一个去处。'
+  };
+  result.style.display = 'block';
+  result.innerHTML = `
+    <div class="fade-in-up" style="background:#FFFAF6;border-radius:var(--radius-sm);padding:20px;font-size:15px;line-height:1.7;color:var(--text);">
+      ${messages[action]}
+    </div>
+    <button class="btn btn-primary btn-small" style="margin-top:16px;" onclick="closeModal()">完成告别</button>
+  `;
+}
+
+// ===== Tracker =====
+function initTracker() {
+  // Streak
+  const moods = JSON.parse(localStorage.getItem('breakup_moods') || '[]');
+  const streak = moods.length > 0 ? Math.min(moods.length, 7) : 0;
+  document.getElementById('streak-count').textContent = streak;
+
+  const streakBar = document.getElementById('streak-bar');
+  streakBar.innerHTML = '';
+  for (let i = 0; i < 14; i++) {
+    const day = document.createElement('div');
+    day.className = 'streak-day' + (i < streak ? ' active' : '') + (i === streak ? ' today' : '');
+    streakBar.appendChild(day);
+  }
+
+  // Mood history
+  const moodEmojis = { 1: '😢', 2: '😔', 3: '😐', 4: '😌', 5: '🙂' };
+  const moodHistory = document.getElementById('mood-history');
+  moodHistory.innerHTML = '';
+  const days = ['一', '二', '三', '四', '五', '六', '日'];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dayMood = moods.length > (6 - i) ? moods[moods.length - 1 - (6 - i)] : null;
+    const emoji = dayMood ? (moodEmojis[dayMood.mood] || '·') : '·';
+    const div = document.createElement('div');
+    div.className = 'mood-day';
+    div.style.background = dayMood ? 'var(--primary-light)' : 'var(--bg)';
+    div.innerHTML = `${emoji}<span class="day-label">周${days[d.getDay() === 0 ? 6 : d.getDay() - 1]}</span>`;
+    moodHistory.appendChild(div);
+  }
+}
+
+// ===== Type tags in sidebar =====
+document.querySelectorAll('.type-tag').forEach(tag => {
+  tag.addEventListener('click', function() {
+    const type = this.dataset.type;
+    const subMap = {
+      emotion: "悲伤与丧失",
+      cognition: "自我归因",
+      behavior: "纠缠挽回",
+      self: "身份迷失",
+      relation: "依恋识别"
+    };
+    currentChatSub = subMap[type];
+    currentChatType = type;
+    if (!chatInitialized) initChat();
+    else {
+      const sub = currentChatSub;
+      const pool = chatResponses[sub];
+      if (pool) {
+        addMessage('user', `我想聊聊${this.textContent.trim()}相关的问题`);
+        showTyping();
+        setTimeout(() => {
+          removeTyping();
+          addMessage('ai', pool.greetings[0]);
+          updateSuggestions(sub);
+        }, 1000);
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
